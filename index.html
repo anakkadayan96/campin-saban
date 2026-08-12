@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CAMPIN SABAHAN - Kuiz Teka Gambar & Loghat Sabah</title>
+    <style>
+        :root {
+            --sabah-navy: #0D1B2A;
+            --sabah-sky: #118AB2;
+            --sabah-yellow: #FFD166;
+            --sabah-red: #EF476F;
+            --sabah-bg: #1B263B;
+            --card-bg: #22333B;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--sabah-navy);
+            color: var(--white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 440px;
+            background: var(--sabah-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 3px solid var(--sabah-sky);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, var(--sabah-navy), var(--sabah-sky));
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--sabah-yellow);
+        }
+
+        .header-title h1 {
+            font-size: 18px;
+            color: var(--sabah-yellow);
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .header-title p {
+            font-size: 11px;
+            color: #E0E1DD;
+        }
+
+        .header-stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-badge {
+            background: rgba(255, 209, 102, 0.2);
+            border: 1px solid var(--sabah-yellow);
+            color: var(--sabah-yellow);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .sound-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            font-size: 18px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* PROGRESS BAR */
+        .progress-section {
+            padding: 12px 15px 5px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--sabah-yellow);
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 4px;
+            margin: 5px 15px 15px 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: var(--sabah-yellow);
+            height: 100%;
+            width: 10%;
+            transition: width 0.3s ease;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            padding: 0 15px 15px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .image-card {
+            width: 100%;
+            height: 220px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid var(--sabah-sky);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+            margin-bottom: 12px;
+            position: relative;
+            background: #000;
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hint-box {
+            background: var(--card-bg);
+            border-left: 4px solid var(--sabah-yellow);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            width: 100%;
+            margin-bottom: 15px;
+            color: #E0E1DD;
+            line-height: 1.4;
+        }
+
+        /* ANSWER SLOTS */
+        .answer-slots {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 20px;
+            min-height: 48px;
+        }
+
+        .slot {
+            width: 38px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px dashed var(--sabah-sky);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--sabah-yellow);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .slot.filled {
+            background: var(--sabah-sky);
+            border: 2px solid var(--sabah-yellow);
+            color: var(--white);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .slot.space {
+            width: 20px;
+            border: none;
+            background: transparent;
+        }
+
+        /* LETTER TILES */
+        .keyboard-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .tile {
+            width: 42px;
+            height: 46px;
+            background: linear-gradient(180deg, #2A3D52, #1E2D3D);
+            border: 1px solid var(--sabah-sky);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--white);
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0D1B2A;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .tile:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0D1B2A;
+        }
+
+        .tile.disabled {
+            opacity: 0.15;
+            pointer-events: none;
+            box-shadow: none;
+        }
+
+        /* BUTTONS */
+        .action-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-hint {
+            background: var(--sabah-yellow);
+            color: var(--sabah-navy);
+        }
+
+        .btn-clear {
+            background: var(--sabah-red);
+            color: var(--white);
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: var(--sabah-bg);
+            border: 3px solid var(--sabah-yellow);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            max-width: 360px;
+            width: 100%;
+        }
+
+        .modal-card h2 {
+            color: var(--sabah-yellow);
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .modal-card p {
+            font-size: 14px;
+            color: #E0E1DD;
+            margin-bottom: 20px;
+        }
+
+        .btn-modal {
+            background: var(--sabah-sky);
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-title">
+                <h1>CAMPIN SABAHAN</h1>
+                <p>Kuiz Teka Gambar & Loghat</p>
+            </div>
+            <div class="header-stats">
+                <div class="score-badge">⭐ <span id="score">0</span></div>
+                <button class="sound-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
+            </div>
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="progress-section">
+            <span id="levelText">Soalan 1/10</span>
+            <span id="pointInfo">+50 Point</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+
+        <!-- MAIN -->
+        <div class="main-content">
+            <div class="image-card">
+                <img id="questionImg" src="" alt="Soalan Gambar">
+            </div>
+
+            <div class="hint-box">
+                💡 <strong>Pembayang:</strong> <span id="hintText">-</span>
+            </div>
+
+            <!-- ANSWER SLOTS -->
+            <div class="answer-slots" id="answerSlots"></div>
+
+            <!-- KEYBOARD TILES -->
+            <div class="keyboard-grid" id="keyboardGrid"></div>
+
+            <!-- ACTIONS -->
+            <div class="action-row">
+                <button class="btn btn-hint" onclick="useHint()">💡 Petunjuk (-10pt)</button>
+                <button class="btn btn-clear" onclick="clearAnswer()">🔄 Padam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL POPUP -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-card">
+            <h2 id="modalTitle">TAHNIAH! 🎉</h2>
+            <p id="modalMsg">Jawapan anda tepat!</p>
+            <button class="btn btn-modal" id="modalBtn" onclick="closeModal()">Lanjut</button>
+        </div>
+    </div>
+
+    <script>
+        // DATA SOALAN SABAH
+        const questions = [
+            {
+                img: "https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=600&q=80",
+                hint: "Puncak tertinggi di Malaysia dan ikon kemegahan Sabah.",
+                answer: "KINABALU"
+            },
+            {
+                img: "https://images.unsplash.com/photo-1540573137025-5400df8c7743?auto=format&fit=crop&w=600&q=80",
+                hint: "Haiwan pemalu dan dilindungi di Sepilok, Sandakan.",
+                answer: "ORANGUTAN"
+            },
+            {
+                img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80",
+                hint: "Pulau penyelaman bertaraf dunia di Semporna Sabah.",
+                answer: "SIPADAN"
+            },
+            {
+                img: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=600&q=80",
+                hint: "Dialek tempatan Sabah yang bermaksud 'Tidak Tahu'.",
+                answer: "NDA TAU"
+            },
+            {
+                img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=600&q=80",
+                hint: "Makanan tradisi kaum Kadazandusun daripada ikan mentah.",
+                answer: "HINAVA"
+            },
+            {
+                img: "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80",
+                hint: "Etnik terbesar di Negeri Sabah.",
+                answer: "KADAZANDUSUN"
+            },
+            {
+                img: "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=80",
+                hint: "Buah mangga liar tempatan yang dijadikan jeruk tradisi Sabah.",
+                answer: "BAMBANGAN"
+            },
+            {
+                img: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=600&q=80",
+                hint: "Ungkapan sorakan mesra perayaan di Sabah bermaksud 'Seronok Bersama'.",
+                answer: "ARAMAITEE"
+            },
+            {
+                img: "https://images.unsplash.com/photo-1511497584788-8767610419ea?auto=format&fit=crop&w=600&q=80",
+                hint: "Kawasan pemeliharaan hutan hujan tropika tertua di Lahad Datu.",
+                answer: "DANUM VALLEY"
+            },
+            {
+                img: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=600&q=80",
+                hint: "Tarian tradisi suku kaum Kadazandusun Sabah.",
+                answer: "SUMAZAU"
+            }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let soundEnabled = true;
+        let currentSlots = [];
+        let tilesData = [];
+
+        // WEB AUDIO SOUND MANAGER
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(784.00, now + 0.12); // G5
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.setValueAtTime(175, now + 0.15);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'click') {
+                osc.frequency.setValueAtTime(400, now);
+                gain.gain.setValueAtTime(0.1, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundBtn').innerText = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // INITIALIZE QUESTION
+        function loadQuestion() {
+            const q = questions[currentIndex];
+            document.getElementById('questionImg').src = q.img;
+            document.getElementById('hintText').innerText = q.hint;
+            document.getElementById('levelText').innerText = `Soalan ${currentIndex + 1}/${questions.length}`;
+            document.getElementById('progressBar').style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+
+            // Prepare Answer Slots
+            const answerSlotsEl = document.getElementById('answerSlots');
+            answerSlotsEl.innerHTML = '';
+            currentSlots = [];
+
+            for (let i = 0; i < q.answer.length; i++) {
+                const char = q.answer[i];
+                const slotDiv = document.createElement('div');
+                if (char === ' ') {
+                    slotDiv.className = 'slot space';
+                    currentSlots.push({ isSpace: true, char: ' ' });
+                } else {
+                    slotDiv.className = 'slot';
+                    slotDiv.onclick = () => removeLetter(i);
+                    currentSlots.push({ isSpace: false, char: '', tileId: null });
+                }
+                answerSlotsEl.appendChild(slotDiv);
+            }
+
+            // Generate Scrambled Tiles
+            const cleanAnswer = q.answer.replace(/ /g, '');
+            const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            let extraCount = Math.max(14 - cleanAnswer.length, 3);
+            let rawLetters = cleanAnswer.split('');
+
+            for (let i = 0; i < extraCount; i++) {
+                rawLetters.push(alphabet.charAt(Math.floor(Math.random() * alphabet.length)));
+            }
+
+            // Shuffle
+            rawLetters.sort(() => Math.random() - 0.5);
+
+            tilesData = rawLetters.map((char, index) => ({
+                id: index,
+                char: char,
+                used: false
+            }));
+
+            renderKeyboard();
+        }
+
+        function renderKeyboard() {
+            const gridEl = document.getElementById('keyboardGrid');
+            gridEl.innerHTML = '';
+
+            tilesData.forEach(tile => {
+                const tileDiv = document.createElement('div');
+                tileDiv.className = `tile ${tile.used ? 'disabled' : ''}`;
+                tileDiv.innerText = tile.char;
+                tileDiv.onclick = () => selectLetter(tile.id);
+                gridEl.appendChild(tileDiv);
+            });
+        }
+
+        function renderSlots() {
+            const slotsContainer = document.getElementById('answerSlots');
+            const slotDivs = slotsContainer.querySelectorAll('.slot');
+
+            currentSlots.forEach((slot, idx) => {
+                if (!slot.isSpace) {
+                    const el = slotDivs[idx];
+                    el.innerText = slot.char;
+                    if (slot.char) {
+                        el.classList.add('filled');
+                    } else {
+                        el.classList.remove('filled');
+                    }
+                }
+            });
+        }
+
+        function selectLetter(tileId) {
+            playSound('click');
+            const tile = tilesData.find(t => t.id === tileId);
+            if (!tile || tile.used) return;
+
+            // Find first empty slot
+            const emptySlot = currentSlots.find(s => !s.isSpace && s.char === '');
+            if (emptySlot) {
+                emptySlot.char = tile.char;
+                emptySlot.tileId = tile.id;
+                tile.used = true;
+                renderSlots();
+                renderKeyboard();
+                checkAnswer();
+            }
+        }
+
+        function removeLetter(slotIndex) {
+            const slot = currentSlots[slotIndex];
+            if (slot && !slot.isSpace && slot.char !== '') {
+                playSound('click');
+                const tile = tilesData.find(t => t.id === slot.tileId);
+                if (tile) tile.used = false;
+
+                slot.char = '';
+                slot.tileId = null;
+                renderSlots();
+                renderKeyboard();
+            }
+        }
+
+        function clearAnswer() {
+            playSound('click');
+            currentSlots.forEach(slot => {
+                if (!slot.isSpace && slot.char !== '') {
+                    const tile = tilesData.find(t => t.id === slot.tileId);
+                    if (tile) tile.used = false;
+                    slot.char = '';
+                    slot.tileId = null;
+                }
+            });
+            renderSlots();
+            renderKeyboard();
+        }
+
+        function checkAnswer() {
+            const isFull = currentSlots.every(s => s.isSpace || s.char !== '');
+            if (!isFull) return;
+
+            const userAttempt = currentSlots.map(s => s.char).join('');
+            const targetAnswer = questions[currentIndex].answer;
+
+            if (userAttempt === targetAnswer) {
+                playSound('correct');
+                score += 50;
+                document.getElementById('score').innerText = score;
+
+                if (currentIndex + 1 < questions.length) {
+                    showModal('TAHNIAH! 🎉', 'Jawapan anda tepat! (+50 Points)', 'Soalan Seterusnya');
+                } else {
+                    showModal('JUARA SABAH! 🏆', `Hebat! Anda telah menamatkan semua soalan dengan markah ${score} Points!`, 'Main Semula');
+                }
+            } else {
+                playSound('wrong');
+                showModal('SALAH! ❌', 'Aduh, jawapan belum tepat. Sila cuba lagi!', 'Cuba Lagi');
+            }
+        }
+
+        function useHint() {
+            if (score < 10) {
+                alert("Markah tidak mencukupi untuk menggunakan petunjuk!");
+                return;
+            }
+            // Find first empty or wrong slot
+            const q = questions[currentIndex];
+            let filledIndex = -1;
+
+            for (let i = 0; i < q.answer.length; i++) {
+                if (q.answer[i] !== ' ' && currentSlots[i].char !== q.answer[i]) {
+                    filledIndex = i;
+                    break;
+                }
+            }
+
+            if (filledIndex !== -1) {
+                // Return existing letter if any
+                if (currentSlots[filledIndex].char !== '') {
+                    const tile = tilesData.find(t => t.id === currentSlots[filledIndex].tileId);
+                    if (tile) tile.used = false;
+                }
+
+                const correctChar = q.answer[filledIndex];
+                const matchingTile = tilesData.find(t => t.char === correctChar && !t.used);
+
+                if (matchingTile) {
+                    score -= 10;
+                    document.getElementById('score').innerText = score;
+
+                    currentSlots[filledIndex].char = correctChar;
+                    currentSlots[filledIndex].tileId = matchingTile.id;
+                    matchingTile.used = true;
+
+                    renderSlots();
+                    renderKeyboard();
+                    checkAnswer();
+                }
+            }
+        }
+
+        function showModal(title, msg, btnText) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMsg').innerText = msg;
+            document.getElementById('modalBtn').innerText = btnText;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            const userAttempt = currentSlots.map(s => s.char).join('');
+            const targetAnswer = questions[currentIndex].answer;
+
+            if (userAttempt === targetAnswer) {
+                if (currentIndex + 1 < questions.length) {
+                    currentIndex++;
+                    loadQuestion();
+                } else {
+                    currentIndex = 0;
+                    score = 0;
+                    document.getElementById('score').innerText = score;
+                    loadQuestion();
+                }
+            }
+        }
+
+        // Start Game
+        loadQuestion();
+    </script>
+</body>
+</html>
